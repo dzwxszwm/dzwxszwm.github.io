@@ -1,11 +1,8 @@
 # Hexo Configuration
-## Docs: https://hexo.io/docs/configuration.html
-
-# Site
-title: 符德勇的博客
-subtitle: 在光影与数据之间记录成长
-description: 符德勇的个人博客，记录电影观后感、青春奋斗思考与上海餐饮数据观察。
-keywords: 符德勇,Hexo,Matery,电影观后感,数据分析
+title: 符德勇的劳动教育纪实博客
+subtitle: 劳动创造价值 · 技术赋能实践
+description: 记录观影中的劳动思考与 Python 数据清洗实践，辨析自动化边界，致敬平凡劳动的价值。
+keywords: 劳动教育,观影记录,数据清洗,Python,奇迹笨小孩,乐业中国
 author: 符德勇
 language: zh-CN
 timezone: Asia/Shanghai

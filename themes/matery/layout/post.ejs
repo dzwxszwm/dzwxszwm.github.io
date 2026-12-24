@@ -20,7 +20,7 @@
     var containerClass = isTocEnable ? 'post-container' : 'container';
 %>
 
-<main class="<%- containerClass %> content">
+<main class="<%- containerClass %> content <%= page.wide ? 'wide-article-main' : '' %>">
 
     <% if (isTocEnable) { %>
     <%- partial('_partial/post-detail-toc.ejs') %>

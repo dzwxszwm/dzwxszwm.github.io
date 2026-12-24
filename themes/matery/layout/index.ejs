@@ -51,7 +51,23 @@
     };
     %>
 
-    <!-- 所有文章卡片 -->
+
+    <!-- 个人头像与作者信息名片 -->
+    <div id="authorProfileCard" class="container">
+        <div class="author-strip">
+            <img class="author-avatar" src="<%- url_for('/medias/avatar-fudeyong.png') %>" alt="符德勇的个人头像">
+            <div class="author-main">
+                <span class="author-name"><%- config.author %></span>
+                <span class="author-badge">博客作者 · 劳动教育实践者</span>
+                <div class="author-bio">2026级数据科学与大数据技术（专升本）1班 · 用光影记录劳动思考，用代码沉淀清洗实践</div>
+            </div>
+            <div class="author-stats">
+                <div>劳动纪实文章 <b><%= site.posts.length %></b> 篇</div>
+                <div>分类 <b><%= site.categories.length %></b> 个 · 标签 <b><%= site.tags.length %></b> 个</div>
+            </div>
+        </div>
+    </div>
+
     <article id="articles" class="container articles">
         <div class="row article-row">
             <% page.posts.forEach(post => { %>
