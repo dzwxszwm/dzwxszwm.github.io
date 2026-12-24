@@ -1,0 +1,1085 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN">
+
+
+<head>
+    <meta charset="utf-8">
+    <meta name="keywords" content="Python 数据清洗实践记录, 劳动教育,观影记录,数据清洗,Python,奇迹笨小孩,乐业中国">
+    <meta name="description" content="本文记录用 Python（Pandas）清洗 96,398 行上海餐饮数据的六个步骤，对比手工、Excel 与程序自动化劳动并附个人思考，展示清洗前后各前 50 行数据样例。">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="renderer" content="webkit|ie-stand|ie-comp">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+
+
+    <title>Python 数据清洗实践记录 | 符德勇的劳动教育纪实博客</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    
+
+
+    <!-- bg-cover style     -->
+
+
+
+<link rel="stylesheet" type="text/css" href="/libs/awesome/css/all.min.css">
+<link rel="stylesheet" type="text/css" href="/libs/materialize/materialize.min.css">
+<link rel="stylesheet" type="text/css" href="/libs/aos/aos.css">
+<link rel="stylesheet" type="text/css" href="/libs/animate/animate.min.css">
+<link rel="stylesheet" type="text/css" href="/libs/lightGallery/css/lightgallery.min.css">
+<link rel="stylesheet" type="text/css" href="/css/matery.css">
+<link rel="stylesheet" type="text/css" href="/css/my.css">
+<link rel="stylesheet" type="text/css" href="/css/dark.css" media="none" onload="if(media!='all')media='all'">
+
+
+
+
+    <link rel="stylesheet" href="/css/post.css">
+
+
+
+    
+
+
+
+    <script src="/libs/jquery/jquery-3.6.0.min.js"></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+    <header class="navbar-fixed">
+    <nav id="headNav" class="bg-color nav-transparent">
+        <div id="navContainer" class="nav-wrapper container">
+            <div class="brand-logo">
+                <a href="/" class="waves-effect waves-light">
+                    
+                    <img src="/medias/logo.png" class="logo-img" alt="LOGO">
+                    
+                    <span class="logo-span">符德勇的劳动教育纪实博客</span>
+                </a>
+            </div>
+            
+
+<a href="#" data-target="mobile-nav" class="sidenav-trigger button-collapse"><i class="fas fa-bars"></i></a>
+<ul class="right nav-menu">
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/" class="waves-effect waves-light">
+      
+      <i class="fas fa-home" style="zoom: 0.6;"></i>
+      
+      <span>首页</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/tags" class="waves-effect waves-light">
+      
+      <i class="fas fa-tags" style="zoom: 0.6;"></i>
+      
+      <span>标签</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/categories" class="waves-effect waves-light">
+      
+      <i class="fas fa-bookmark" style="zoom: 0.6;"></i>
+      
+      <span>分类</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/archives" class="waves-effect waves-light">
+      
+      <i class="fas fa-archive" style="zoom: 0.6;"></i>
+      
+      <span>归档</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/about" class="waves-effect waves-light">
+      
+      <i class="fas fa-user-circle" style="zoom: 0.6;"></i>
+      
+      <span>关于</span>
+    </a>
+    
+  </li>
+  
+  <li>
+    <a href="#searchModal" class="modal-trigger waves-effect waves-light">
+      <i id="searchIcon" class="fas fa-search" title="搜索" style="zoom: 0.85;"></i>
+    </a>
+  </li>
+  <li>
+    <a href="javascript:;" class="waves-effect waves-light" onclick="switchNightMode()" title="深色/浅色模式" >
+      <i id="sum-moon-icon" class="fas fa-sun" style="zoom: 0.85;"></i>
+    </a>
+  </li>
+</ul>
+
+
+<div id="mobile-nav" class="side-nav sidenav">
+
+    <div class="mobile-head bg-color">
+        
+        <img src="/medias/logo.png" class="logo-img circle responsive-img">
+        
+        <div class="logo-name">符德勇的劳动教育纪实博客</div>
+        <div class="logo-desc">
+            
+            记录观影中的劳动思考与 Python 数据清洗实践，辨析自动化边界，致敬平凡劳动的价值。
+            
+        </div>
+    </div>
+
+    <ul class="menu-list mobile-menu-list">
+        
+        <li class="m-nav-item">
+	  
+		<a href="/" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-home"></i>
+			
+			首页
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/tags" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-tags"></i>
+			
+			标签
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/categories" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-bookmark"></i>
+			
+			分类
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/archives" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-archive"></i>
+			
+			归档
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/about" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-user-circle"></i>
+			
+			关于
+		</a>
+          
+        </li>
+        
+        
+        <li><div class="divider"></div></li>
+        <li>
+            <a href="https://github.com/dzwxszwm" class="waves-effect waves-light" target="_blank">
+                <i class="fab fa-github-square fa-fw"></i>Fork Me
+            </a>
+        </li>
+        
+    </ul>
+</div>
+
+
+        </div>
+
+        
+            <style>
+    .nav-transparent .github-corner {
+        display: none !important;
+    }
+
+    .github-corner {
+        position: absolute;
+        z-index: 10;
+        top: 0;
+        right: 0;
+        border: 0;
+        transform: scale(1.1);
+    }
+
+    .github-corner svg {
+        color: #0f9d58;
+        fill: #fff;
+        height: 64px;
+        width: 64px;
+    }
+
+    .github-corner:hover .octo-arm {
+        animation: a 0.56s ease-in-out;
+    }
+
+    .github-corner .octo-arm {
+        animation: none;
+    }
+
+    @keyframes a {
+        0%,
+        to {
+            transform: rotate(0);
+        }
+        20%,
+        60% {
+            transform: rotate(-25deg);
+        }
+        40%,
+        80% {
+            transform: rotate(10deg);
+        }
+    }
+</style>
+
+<a href="https://github.com/dzwxszwm" class="github-corner tooltipped hide-on-med-and-down" target="_blank"
+   data-tooltip="Fork Me" data-position="left" data-delay="50">
+    <svg viewBox="0 0 250 250" aria-hidden="true">
+        <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path>
+        <path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2"
+              fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path>
+        <path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z"
+              fill="currentColor" class="octo-body"></path>
+    </svg>
+</a>
+        
+    </nav>
+
+</header>
+
+    
+
+
+
+<div class="bg-cover pd-header post-cover" style="background-image: url('/medias/featureimages/6.jpg')">
+    <div class="container" style="right: 0px;left: 0px;">
+        <div class="row">
+            <div class="col s12 m12 l12">
+                <div class="brand">
+                    <h1 class="description center-align post-title">Python 数据清洗实践记录</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<main class="container content wide-article-main">
+
+    
+    <!-- 文章内容详情 -->
+<div id="artDetail">
+    <div class="card">
+        <div class="card-content article-info">
+            <div class="row tag-cate">
+                <div class="col s7">
+                    
+                    <div class="article-tag">
+                        
+                            <a href="/tags/%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2/">
+                                <span class="chip bg-color">劳动教育</span>
+                            </a>
+                        
+                            <a href="/tags/Python/">
+                                <span class="chip bg-color">Python</span>
+                            </a>
+                        
+                            <a href="/tags/Pandas/">
+                                <span class="chip bg-color">Pandas</span>
+                            </a>
+                        
+                            <a href="/tags/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97/">
+                                <span class="chip bg-color">数据清洗</span>
+                            </a>
+                        
+                    </div>
+                    
+                </div>
+                <div class="col s5 right-align">
+                    
+                    <div class="post-cate">
+                        <i class="fas fa-bookmark fa-fw icon-category"></i>
+                        
+                            <a href="/categories/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5/" class="post-category">
+                                数据清洗实践
+                            </a>
+                        
+                    </div>
+                    
+                </div>
+            </div>
+
+            <div class="post-info">
+                
+                <div class="post-date info-break-policy">
+                    <i class="far fa-calendar-minus fa-fw"></i>发布日期:&nbsp;&nbsp;
+                    2026-12-24
+                </div>
+                
+
+                
+
+                
+                <div class="info-break-policy">
+                    <i class="far fa-file-word fa-fw"></i>文章字数:&nbsp;&nbsp;
+                    4.2k
+                </div>
+                
+
+                
+                <div class="info-break-policy">
+                    <i class="far fa-clock fa-fw"></i>阅读时长:&nbsp;&nbsp;
+                    16 分
+                </div>
+                
+
+                
+            </div>
+        </div>
+        <hr class="clearfix">
+
+        
+
+        
+
+        <div class="card-content article-card-content">
+            <div id="articleContent">
+                <h2 id="一、实践背景与清洗前后总体变化"><a href="#一、实践背景与清洗前后总体变化" class="headerlink" title="一、实践背景与清洗前后总体变化"></a>一、实践背景与清洗前后总体变化</h2><p>本次实践使用课程提供的原始数据 <code>上海餐饮数据.csv</code>（<strong>96,398 行 × 12 列</strong>），编写 <code>result.py</code> 脚本借助 NumPy 与 Pandas 完成六个任务的自动化清洗，导出 <strong><code>上海餐饮_清洗后.csv</code></strong>（同时导出 <code>上海餐饮_清洗后.xlsx</code> 便于复核）。脚本始终在原始数据副本（<code>df = df_raw.copy()</code>）上操作，<strong>绝不覆盖原始 CSV</strong>；写出 CSV 使用 <code>encoding=&quot;utf-8-sig&quot;</code> 避免 Excel 打开中文乱码。</p>
+<p>初步探查发现的原始问题：末尾两列（读入后名为 <code>Unnamed: 10</code>、<code>Unnamed: 11</code>）整列全空；<code>城市</code> 列全部为“上海市”无区分度；<code>行政区</code> 文本普遍带前导空格；<code>类别</code> 缺失 140 条、<code>行政区</code> 缺失 143 条；<code>口味/环境/服务</code> 存在大量数值为 <code>0</code> 的伪缺失；坐标范围异常（经度最低至 106.18、纬度最高至 38.00，明显不在上海）。</p>
+<table>
+<thead>
+<tr>
+<th>清洗阶段</th>
+<th align="right">阶段行数</th>
+<th align="right">本步行数变化</th>
+<th>主要处理内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 原始数据读取</td>
+<td align="right">96,398</td>
+<td align="right">—</td>
+<td>读取 12 列，<code>copy()</code> 创建副本并做初步探查</td>
+</tr>
+<tr>
+<td>2. 删全空列&#x2F;常量城市列 + 格式处理</td>
+<td align="right">96,398</td>
+<td align="right">0（12 列变 9 列）</td>
+<td><code>dropna(axis=1, how=&quot;all&quot;)</code> 删 2 空列，删 <code>城市</code> 列，<code>strip()</code> 去空格</td>
+</tr>
+<tr>
+<td>3. 两级重复数据处理</td>
+<td align="right">64,153</td>
+<td align="right">-32,245</td>
+<td>全字段去重删 18,714 行；按业务字段去重再删 13,531 行</td>
+</tr>
+<tr>
+<td>4. 缺失值与伪缺失值处理</td>
+<td align="right">64,038</td>
+<td align="right">-115</td>
+<td>删 <code>类别/行政区</code> 缺失 115 行；评分 0 值转 NaN 后用中位数填充</td>
+</tr>
+<tr>
+<td>5. 异常坐标过滤（最终结果）</td>
+<td align="right"><strong>64,029</strong></td>
+<td align="right">-9</td>
+<td>删除超出上海经纬度范围的异常坐标 9 行</td>
+</tr>
+</tbody></table>
+<h2 id="二、数据清洗主要步骤与核心代码"><a href="#二、数据清洗主要步骤与核心代码" class="headerlink" title="二、数据清洗主要步骤与核心代码"></a>二、数据清洗主要步骤与核心代码</h2><div class="steps-code-grid">
+<div class="steps-col">
+<ol>
+<li><b>任务 1：数据读取与初步探查。</b>用 <code>encoding="utf-8-sig"</code> 读取 CSV 防止乱码，先 <code>copy()</code> 建副本再清洗，绝不覆盖原始数据；用 <code>info()</code>、<code>isna().sum()</code>、<code>describe()</code> 探查结构，记录原始行数 96,398 行 × 12 列。</li>
+<li><b>任务 2：无效字段与格式处理。</b>末尾两列（<code>Unnamed: 10/11</code>）全空，用 <code>dropna(axis=1, how="all")</code> 删除；<code>城市</code> 列恒为“上海市”无区分度，直接删除；<code>行政区</code>（及类别）用 <code>.str.strip()</code> 去首尾空格——否则 <code>" 浦东新区"</code> 与 <code>"浦东新区"</code> 会被拆成不同区域，且 <code>.str.strip()</code> 会自动保留 <code>NaN</code>。此步不删行，行数仍为 96,398（列数 12→9）。</li>
+<li><b>任务 3：两级重复数据处理。</b>先 <code>drop_duplicates()</code> 删全字段完全重复 <b>18,714</b> 行（剩 77,684）；再按 <code>subset=["类别","行政区","Lng","Lat"]</code> 业务判重：同店可能多条记录评分残缺程度不同，若直接 <code>keep="first"</code> 易留残行，故先按非空字段数 <code>notna().sum(axis=1)</code> 降序稳定排序，再 <code>keep="first"</code> 优先保留信息最完整的记录，再删 <b>13,531</b> 行（剩 64,153 行），最后恢复原表行序。</li>
+<li><b>任务 4：缺失值与伪缺失值处理。</b><code>类别、行政区</code> 缺失无法可靠推断归属，<code>dropna(subset=...)</code> 直接删行共 <b>115</b> 行（剩 64,038）；评分多在 6–9 分，0 分是“未评分”的伪缺失而非真实评价，故 <code>replace(0, np.nan)</code> 后用各自中位数填充（比均值更抗极端高低分）。实测三列各 <b>12,819</b> 个 0 被替换，中位数分别为 <b>口味 7.3、环境 7.2、服务 7.3</b>，填充后缺失为 0。</li>
+<li><b>任务 5：异常值处理。</b>用闭区间 <code>between</code> 过滤上海经纬度范围：<b>Lng 120.85–122.12、Lat 30.68–31.88</b>，删除越界异常坐标 <b>9</b> 行（原始曾出现经度 106.18、纬度 38.00 的外地坐标），得最终 <b>64,029</b> 行。人均消费 0 值因任务未指定删改而如实保留，保证口径透明。</li>
+<li><b>任务 6：数据导出与统计。</b>用 <code>index=False</code> 同时导出 <code>上海餐饮_清洗后.csv</code>（<code>utf-8-sig</code> 防 Excel 中文乱码）与 <code>上海餐饮_清洗后.xlsx</code>，终端打印各阶段行数与净变化，方便核对审计。</li>
+</ol>
+</div>
+<div class="code-col">
+<div class="code-title">result.py 核心清洗代码（完整可运行脚本随压缩包提交）</div>
+<pre><code>&#35; 读取与副本
+df_raw = pd.read_csv(input_path, encoding=&quot;utf-8-sig&quot;)
+df = df_raw.copy()
+&#35; 任务 2：删全空列、常量城市列，去首尾空格
+df = df.dropna(axis=1, how=&quot;all&quot;).drop(columns=[&quot;城市&quot;])
+df[&quot;行政区&quot;] = df[&quot;行政区&quot;].str.strip()
+df[&quot;类别&quot;] = df[&quot;类别&quot;].str.strip()
+&#35; 任务 3：全字段去重 + 信息完整度降序后的业务去重
+df = df.drop_duplicates()
+df[&quot;_完整度&quot;] = df.notna().sum(axis=1)
+df = df.sort_values(&quot;_完整度&quot;, ascending=False, kind=&quot;mergesort&quot;)
+df = df.drop_duplicates(subset=[&quot;类别&quot;, &quot;行政区&quot;, &quot;Lng&quot;, &quot;Lat&quot;], keep=&quot;first&quot;)
+df = df.drop(columns=[&quot;_完整度&quot;]).sort_index().reset_index(drop=True)
+&#35; 任务 4：核心维度缺失删行；0 伪缺失 -&amp;gt; NaN -&amp;gt; 中位数填充
+df = df.dropna(subset=[&quot;类别&quot;, &quot;行政区&quot;])
+for col in [&quot;口味&quot;, &quot;环境&quot;, &quot;服务&quot;]:
+    df[col] = df[col].replace(0, np.nan)
+    df[col] = df[col].fillna(df[col].median())
+&#35; 任务 5：经纬度范围过滤（闭区间）
+df = df[df[&quot;Lng&quot;].between(120.85, 122.12) &amp;amp;
+        df[&quot;Lat&quot;].between(30.68, 31.88)].reset_index(drop=True)
+&#35; 任务 6：导出新文件，保留原始 CSV 不动
+df.to_csv(&quot;上海餐饮_清洗后.csv&quot;, index=False, encoding=&quot;utf-8-sig&quot;)
+df.to_excel(&quot;上海餐饮_清洗后.xlsx&quot;, index=False)</code></pre>
+</div>
+</div>
+
+<h2 id="三、手工清洗与程序自动化清洗的对比及个人思考"><a href="#三、手工清洗与程序自动化清洗的对比及个人思考" class="headerlink" title="三、手工清洗与程序自动化清洗的对比及个人思考"></a>三、手工清洗与程序自动化清洗的对比及个人思考</h2><h3 id="1-三种清洗方式对比"><a href="#1-三种清洗方式对比" class="headerlink" title="1. 三种清洗方式对比"></a>1. 三种清洗方式对比</h3><table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>纯人工清洗</th>
+<th>Excel 手工操作</th>
+<th>Python 程序自动化（Pandas）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>面对 96,398 行体量</td>
+<td>逐行肉眼比对极慢，极易疲劳漏看</td>
+<td>打开与筛选较卡，但整列去重较快</td>
+<td>数秒完成全部读取、判重与统计</td>
+</tr>
+<tr>
+<td>多字段业务判重 + 优先留完整记录</td>
+<td>需人工逐对比较哪条更完整，标准易漂移</td>
+<td>默认按整行判重，自定义 subset 与排序组合繁琐</td>
+<td><code>sort_values</code> 完整度 + <code>drop_duplicates(subset=..., keep=&quot;first&quot;)</code> 一行规则统一执行</td>
+</tr>
+<tr>
+<td>12,819 个 0 分伪缺失处理</td>
+<td>逐个替换再手工算中位数回填，工作量惊人</td>
+<td>替换 0 后中位数公式引用位置易变、拖拽易错</td>
+<td><code>replace(0, np.nan).fillna(列中位数)</code> 整列精准处理</td>
+</tr>
+<tr>
+<td>格式统一（去空格）</td>
+<td>逐格检查删空格，极难穷尽</td>
+<td>函数拖拽填充整列，但可能覆盖原列格式</td>
+<td><code>.str.strip()</code> 一次性处理且保留 <code>NaN</code></td>
+</tr>
+<tr>
+<td>过程可追溯与复用</td>
+<td>靠记忆，事后难复盘删了哪些</td>
+<td>撤销步骤有限，难复现中间过程</td>
+<td>代码即审计记录，换一批数据可一键重跑且不改原文件</td>
+</tr>
+<tr>
+<td>人不可替代的部分</td>
+<td>完全依赖人判断，灵活但累</td>
+<td>规则仍需人设置，执行半自动</td>
+<td>业务规则（何为伪缺失、阈值多少）仍需人拍板与负责</td>
+</tr>
+</tbody></table>
+<h3 id="2-个人思考与劳动对比体会"><a href="#2-个人思考与劳动对比体会" class="headerlink" title="2. 个人思考与劳动对比体会"></a>2. 个人思考与劳动对比体会</h3><p>如果把这 96,398 行原始数据交给纯人工清洗，最折磨人的不是某一步有多难，而是海量重复动作对人的消耗。仅两两比对找出近 1.9 万条全字段重复行，再按“类别+行政区+经纬度”逐条核对保留哪条更完整，一个人不吃不喝也要做很多天，而且长时间盯着屏幕后注意力下降，漏删、错删几乎是必然的；更痛苦的是标准难以始终一致——上午觉得该删的行，下午可能就手软留下了。Excel 比纯人工强很多，“删除重复项”按钮和筛选功能能秒级给出结果，但它默认只按整行判重，要做“按四个字段去重”或“把口味里的 0 替换成空值再算中位数回填”，就得反复设置复杂筛选、拖拽公式和粘贴数值，中间一旦点错行列或覆盖了原表，很难回退，过程也无法完整复盘。Python（Pandas）给我的最大震撼是“规则一次写清、机器百次不走样”：无论是先按非空字段数排序再 <code>keep=&#39;first&#39;</code> 优先留全记录，还是用中位数批量替换 12,819 个伪缺失 0 值，几秒内全部执行完毕，每一行为什么被删、被谁替代，都能在代码里写得明明白白、随时重跑验证。</p>
+<p>但代码并没有让人的劳动变得无足轻重——恰恰相反，机器只负责忠实执行，而“0 分到底是真评分还是缺失”“经纬度阈值定多少”“城市列为什么没用”，这些判断全来自人对业务逻辑的理解。写脚本前我也曾以为“清洗就是调几个函数”，真正跑起来才发现难点在于想清楚规则背后的代价：删掉 115 行缺失行政区的数据会不会误伤有效样本？把 0 分填成 7.3 分后会不会让数据显得“整齐得不像真的”？这些取舍无法外包给算法。工具替代了机械的体力与重复操作，却把定义规则、权衡取舍和对结果负责的责任交还给了我们；这正是数字化时代“工具赋能劳动”而不是“劳动被取代”的最好注脚。</p>
+<h2 id="四、清洗前后的数据样例（各前-50-行）"><a href="#四、清洗前后的数据样例（各前-50-行）" class="headerlink" title="四、清洗前后的数据样例（各前 50 行）"></a>四、清洗前后的数据样例（各前 50 行）</h2><p>下面两表分别展示<strong>原始数据的前 50 行</strong>与<strong>清洗后数据的前 50 行</strong>（每表均完整列出 50 行，序号列仅表示各表内从 0 开始的行号；行政区单元格用等宽 <code>pre</code> 保留真实前导空格）：</p>
+<div class="sample-legend">
+图例：
+<span style="background:#fff8e1;color:#e65100;">浅黄底：行政区带前导空格</span>
+<span style="background:#ffebee;color:#c62828;">红底红字：0 分伪缺失</span>
+<span style="background:#eceff1;color:#78909c;">灰底：全字段完全重复涉及行</span>
+<span style="background:#e8f5e9;color:#2e7d32;">绿底：清洗后 0 分已替换为中位数填充</span>
+</div>
+
+<div class="sample-grid">
+<div class="sample-col-before">
+<div class="sample-caption">表 A：清洗前原始数据前 50 行（共 12 列）</div>
+<div class="sample-caption-sub">注：原始 CSV 末尾两列无表头且全空，图中以“空列①、空列②”标示；空格、0 分与重复均原样保留。</div>
+<table class="sample-table"><thead><tr><th>序号</th><th>类别</th><th>行政区</th><th>点评数</th><th>口味</th><th>环境</th><th>服务</th><th>人均消费</th><th>城市</th><th>Lng</th><th>Lat</th><th>空列①</th><th>空列②</th></tr></thead><tbody><tr><td>0</td><td>烧烤</td><td class="raw-space"> 浦东新区</td><td>176</td><td>8</td><td>8.6</td><td>7.9</td><td>124</td><td>上海市</td><td>121.9678597</td><td>30.88447665</td><td></td><td></td></tr><tr><td>1</td><td>美食</td><td class="raw-space"> 闵行区</td><td>2</td><td>6.1</td><td>6.5</td><td>6.3</td><td>0</td><td>上海市</td><td>121.9677809</td><td>30.88381825</td><td></td><td></td></tr><tr><td>2</td><td>粤菜</td><td class="raw-space"> 浦东新区</td><td>141</td><td>6.7</td><td>7.2</td><td>6.6</td><td>141</td><td>上海市</td><td>121.933142</td><td>30.89322409</td><td></td><td></td></tr><tr><td>3</td><td>海鲜</td><td class="raw-space"> 浦东新区</td><td>76</td><td>7.2</td><td>7.2</td><td>7.3</td><td>148</td><td>上海市</td><td>121.9260623</td><td>30.89986826</td><td></td><td></td></tr><tr><td>4</td><td>烧烤</td><td class="raw-space"> 浦东新区</td><td>600</td><td>7.2</td><td>7.6</td><td>7</td><td>143</td><td>上海市</td><td>121.9258774</td><td>30.90109977</td><td></td><td></td></tr><tr class="raw-dup"><td>5</td><td>本菜</td><td class="raw-space"> 嘉定区</td><td>69</td><td>8.2</td><td>8.9</td><td>8.4</td><td>66</td><td>上海市</td><td>121.925866</td><td>30.90638367</td><td></td><td></td></tr><tr class="raw-dup"><td>6</td><td>本菜</td><td class="raw-space"> 嘉定区</td><td>69</td><td>8.2</td><td>8.9</td><td>8.4</td><td>66</td><td>上海市</td><td>121.925866</td><td>30.90638367</td><td></td><td></td></tr><tr><td>7</td><td>浙菜</td><td class="raw-space"> 浦东新区</td><td>21</td><td>7</td><td>7</td><td>6.9</td><td>146</td><td>上海市</td><td>121.9235668</td><td>30.90046394</td><td></td><td></td></tr><tr><td>8</td><td>海鲜</td><td class="raw-space"> 浦东新区</td><td>46</td><td>6.1</td><td>6.2</td><td>6</td><td>77</td><td>上海市</td><td>121.9226238</td><td>30.89948559</td><td></td><td></td></tr><tr><td>9</td><td>烧烤</td><td class="raw-space"> 浦东新区</td><td>4</td><td>6.9</td><td>6.9</td><td>6.9</td><td>0</td><td>上海市</td><td>121.9225918</td><td>30.89900991</td><td></td><td></td></tr><tr><td>10</td><td>浙菜</td><td class="raw-space"> 浦东新区</td><td>54</td><td>7.1</td><td>7.1</td><td>7</td><td>50</td><td>上海市</td><td>121.9225027</td><td>30.90187732</td><td></td><td></td></tr><tr><td>11</td><td>快餐</td><td class="raw-space"> 浦东新区</td><td>50</td><td>6.8</td><td>7</td><td>6.9</td><td>31</td><td>上海市</td><td>121.9220313</td><td>30.89896156</td><td></td><td></td></tr><tr class="raw-dup"><td>12</td><td>西餐</td><td class="raw-space"> 浦东新区</td><td>1321</td><td>8.5</td><td>8.3</td><td>7.8</td><td>70</td><td>上海市</td><td>121.9218625</td><td>30.89883681</td><td></td><td></td></tr><tr class="raw-dup"><td>13</td><td>西餐</td><td class="raw-space"> 浦东新区</td><td>1321</td><td>8.5</td><td>8.3</td><td>7.8</td><td>70</td><td>上海市</td><td>121.9218625</td><td>30.89883681</td><td></td><td></td></tr><tr class="raw-dup"><td>14</td><td>西餐</td><td class="raw-space"> 浦东新区</td><td>636</td><td>7.6</td><td>9.1</td><td>8</td><td>68</td><td>上海市</td><td>121.921295</td><td>30.89840868</td><td></td><td></td></tr><tr class="raw-dup"><td>15</td><td>西餐</td><td class="raw-space"> 浦东新区</td><td>636</td><td>7.6</td><td>9.1</td><td>8</td><td>68</td><td>上海市</td><td>121.921295</td><td>30.89840868</td><td></td><td></td></tr><tr><td>16</td><td>西餐</td><td class="raw-space"> 浦东新区</td><td>4</td><td>7.1</td><td>7.1</td><td>7.1</td><td>0</td><td>上海市</td><td>121.921241</td><td>30.89865659</td><td></td><td></td></tr><tr><td>17</td><td>粤菜</td><td class="raw-space"> 浦东新区</td><td>1421</td><td>7.4</td><td>7.7</td><td>7.5</td><td>108</td><td>上海市</td><td>121.9211199</td><td>30.90117024</td><td></td><td></td></tr><tr><td>18</td><td>料理</td><td class="raw-space"> 浦东新区</td><td>251</td><td>7.7</td><td>7.4</td><td>7.8</td><td>83</td><td>上海市</td><td>121.9209531</td><td>30.90110145</td><td></td><td></td></tr><tr><td>19</td><td>海鲜</td><td class="raw-space"> 浦东新区</td><td>336</td><td>7.5</td><td>7.5</td><td>7.3</td><td>121</td><td>上海市</td><td>121.9207952</td><td>30.90122055</td><td></td><td></td></tr><tr><td>20</td><td>疆菜</td><td class="raw-space"> 浦东新区</td><td>1</td><td>6.9</td><td>6.9</td><td>6.9</td><td>0</td><td>上海市</td><td>121.9206714</td><td>30.90034319</td><td></td><td></td></tr><tr class="raw-dup"><td>21</td><td>北菜</td><td class="raw-space"> 浦东新区</td><td>0</td><td class="raw-zero">0</td><td class="raw-zero">0</td><td class="raw-zero">0</td><td>0</td><td>上海市</td><td>121.9205592</td><td>30.90399516</td><td></td><td></td></tr><tr class="raw-dup"><td>22</td><td>北菜</td><td class="raw-space"> 浦东新区</td><td>0</td><td class="raw-zero">0</td><td class="raw-zero">0</td><td class="raw-zero">0</td><td>0</td><td>上海市</td><td>121.9205592</td><td>30.90399516</td><td></td><td></td></tr><tr><td>23</td><td>浙菜</td><td class="raw-space"> 浦东新区</td><td>302</td><td>7.2</td><td>7</td><td>6.8</td><td>75</td><td>上海市</td><td>121.9204545</td><td>30.90105999</td><td></td><td></td></tr><tr><td>24</td><td>美食</td><td class="raw-space"> 浦东新区</td><td>1</td><td>7.2</td><td>6.8</td><td>6.8</td><td>0</td><td>上海市</td><td>121.9204545</td><td>30.90086311</td><td></td><td></td></tr><tr><td>25</td><td>快餐</td><td class="raw-space"> 浦东新区</td><td>10</td><td>7.5</td><td>7.5</td><td>7.6</td><td>0</td><td>上海市</td><td>121.9204375</td><td>30.90050434</td><td></td><td></td></tr><tr><td>26</td><td>浙菜</td><td class="raw-space"> 浦东新区</td><td>243</td><td>7.9</td><td>7.5</td><td>7.3</td><td>64</td><td>上海市</td><td>121.9203087</td><td>30.89958501</td><td></td><td></td></tr><tr><td>27</td><td>啡厅</td><td class="raw-space"> 浦东新区</td><td>121</td><td>6.6</td><td>6.9</td><td>6.6</td><td>55</td><td>上海市</td><td>121.9202718</td><td>30.89926423</td><td></td><td></td></tr><tr><td>28</td><td>快餐</td><td class="raw-space"> 浦东新区</td><td>41</td><td>6.5</td><td>6.5</td><td>6.5</td><td>28</td><td>上海市</td><td>121.9202159</td><td>30.89828986</td><td></td><td></td></tr><tr><td>29</td><td>料理</td><td class="raw-space"> 浦东新区</td><td>62</td><td>7.7</td><td>7.7</td><td>7.7</td><td>92</td><td>上海市</td><td>121.9202128</td><td>30.89952614</td><td></td><td></td></tr><tr><td>30</td><td>粤菜</td><td class="raw-space"> 浦东新区</td><td>115</td><td>6.2</td><td>6.3</td><td>6.4</td><td>77</td><td>上海市</td><td>121.9202088</td><td>30.89910439</td><td></td><td></td></tr><tr><td>31</td><td>火锅</td><td class="raw-space"> 浦东新区</td><td>259</td><td>6.8</td><td>6.9</td><td>6.8</td><td>92</td><td>上海市</td><td>121.9201878</td><td>30.89908143</td><td></td><td></td></tr><tr><td>32</td><td>湘菜</td><td class="raw-space"> 浦东新区</td><td>606</td><td>7.2</td><td>7.3</td><td>7.2</td><td>64</td><td>上海市</td><td>121.920108</td><td>30.89787322</td><td></td><td></td></tr><tr><td>33</td><td>浙菜</td><td class="raw-space"> 浦东新区</td><td>335</td><td>6.9</td><td>7.2</td><td>7.1</td><td>78</td><td>上海市</td><td>121.9197896</td><td>30.9052402</td><td></td><td></td></tr><tr><td>34</td><td>啡厅</td><td class="raw-space"> 浦东新区</td><td>13</td><td>7.5</td><td>7.5</td><td>7.5</td><td>0</td><td>上海市</td><td>121.9178506</td><td>30.88596736</td><td></td><td></td></tr><tr><td>35</td><td>本菜</td><td class="raw-space"> 浦东新区</td><td>0</td><td class="raw-zero">0</td><td class="raw-zero">0</td><td class="raw-zero">0</td><td>0</td><td>上海市</td><td>121.9176016</td><td>30.88743572</td><td></td><td></td></tr><tr><td>36</td><td>美食</td><td class="raw-space"> 浦东新区</td><td>4</td><td>7.4</td><td>7.2</td><td>7.4</td><td>0</td><td>上海市</td><td>121.9170283</td><td>30.88354151</td><td></td><td></td></tr><tr><td>37</td><td>海鲜</td><td class="raw-space"> 浦东新区</td><td>43</td><td>7.3</td><td>7.3</td><td>7.4</td><td>95</td><td>上海市</td><td>121.9166172</td><td>30.88732165</td><td></td><td></td></tr><tr><td>38</td><td>粤菜</td><td class="raw-space"> 浦东新区</td><td>0</td><td class="raw-zero">0</td><td class="raw-zero">0</td><td class="raw-zero">0</td><td>0</td><td>上海市</td><td>121.9166053</td><td>30.88634623</td><td></td><td></td></tr><tr><td>39</td><td>海鲜</td><td class="raw-space"> 浦东新区</td><td>9</td><td>7.4</td><td>7.6</td><td>7.6</td><td>0</td><td>上海市</td><td>121.9165933</td><td>30.88731568</td><td></td><td></td></tr><tr><td>40</td><td>快餐</td><td class="raw-space"> 浦东新区</td><td>6</td><td>7.7</td><td>7.4</td><td>7.7</td><td>0</td><td>上海市</td><td>121.9161286</td><td>30.88655751</td><td></td><td></td></tr><tr><td>41</td><td>疆菜</td><td class="raw-space"> 浦东新区</td><td>4</td><td>6</td><td>6</td><td>6</td><td>0</td><td>上海市</td><td>121.9161286</td><td>30.88655751</td><td></td><td></td></tr><tr><td>42</td><td>美食</td><td class="raw-space"> 浦东新区</td><td>19</td><td>7</td><td>6.9</td><td>7</td><td>52</td><td>上海市</td><td>121.9158999</td><td>30.88454487</td><td></td><td></td></tr><tr><td>43</td><td>川菜</td><td class="raw-space"> 浦东新区</td><td>8</td><td>7.2</td><td>7.2</td><td>7.3</td><td>0</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr><tr><td>44</td><td>火锅</td><td class="raw-space"> 浦东新区</td><td>483</td><td>8.4</td><td>8.3</td><td>8.4</td><td>94</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr><tr><td>45</td><td>火锅</td><td class="raw-space"> 浦东新区</td><td>9</td><td>7.4</td><td>7.1</td><td>7.1</td><td>0</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr><tr><td>46</td><td>助餐</td><td class="raw-space"> 浦东新区</td><td>60</td><td>7</td><td>7.7</td><td>7.6</td><td>282</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr><tr><td>47</td><td>烧烤</td><td class="raw-space"> 浦东新区</td><td>0</td><td class="raw-zero">0</td><td class="raw-zero">0</td><td class="raw-zero">0</td><td>0</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr><tr><td>48</td><td>美食</td><td class="raw-space"> 浦东新区</td><td>13</td><td>7.5</td><td>7.5</td><td>7.5</td><td>0</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr><tr><td>49</td><td>啡厅</td><td class="raw-space"> 浦东新区</td><td>166</td><td>7</td><td>7.6</td><td>6.9</td><td>81</td><td>上海市</td><td>121.9158867</td><td>30.88721432</td><td></td><td></td></tr></tbody></table>
+</div>
+<div class="sample-col-after">
+<div class="sample-caption">表 B：清洗后数据前 50 行（共 9 列）</div>
+<div class="sample-caption-sub">注：已删除全空列与 `城市` 列、去除空格并完成去重与填充；序号 0–49 为清洗后新表的前 50 行。</div>
+<table class="sample-table"><thead><tr><th>序号</th><th>类别</th><th>行政区</th><th>点评数</th><th>口味</th><th>环境</th><th>服务</th><th>人均消费</th><th>Lng</th><th>Lat</th></tr></thead><tbody><tr><td>0</td><td>烧烤</td><td>浦东新区</td><td>176</td><td>8</td><td>8.6</td><td>7.9</td><td>124</td><td>121.9678597</td><td>30.88447665</td></tr><tr><td>1</td><td>美食</td><td>闵行区</td><td>2</td><td>6.1</td><td>6.5</td><td>6.3</td><td>0</td><td>121.9677809</td><td>30.88381825</td></tr><tr><td>2</td><td>粤菜</td><td>浦东新区</td><td>141</td><td>6.7</td><td>7.2</td><td>6.6</td><td>141</td><td>121.933142</td><td>30.89322409</td></tr><tr><td>3</td><td>海鲜</td><td>浦东新区</td><td>76</td><td>7.2</td><td>7.2</td><td>7.3</td><td>148</td><td>121.9260623</td><td>30.89986826</td></tr><tr><td>4</td><td>烧烤</td><td>浦东新区</td><td>600</td><td>7.2</td><td>7.6</td><td>7</td><td>143</td><td>121.9258774</td><td>30.90109977</td></tr><tr><td>5</td><td>本菜</td><td>嘉定区</td><td>69</td><td>8.2</td><td>8.9</td><td>8.4</td><td>66</td><td>121.925866</td><td>30.90638367</td></tr><tr><td>6</td><td>浙菜</td><td>浦东新区</td><td>21</td><td>7</td><td>7</td><td>6.9</td><td>146</td><td>121.9235668</td><td>30.90046394</td></tr><tr><td>7</td><td>海鲜</td><td>浦东新区</td><td>46</td><td>6.1</td><td>6.2</td><td>6</td><td>77</td><td>121.9226238</td><td>30.89948559</td></tr><tr><td>8</td><td>烧烤</td><td>浦东新区</td><td>4</td><td>6.9</td><td>6.9</td><td>6.9</td><td>0</td><td>121.9225918</td><td>30.89900991</td></tr><tr><td>9</td><td>浙菜</td><td>浦东新区</td><td>54</td><td>7.1</td><td>7.1</td><td>7</td><td>50</td><td>121.9225027</td><td>30.90187732</td></tr><tr><td>10</td><td>快餐</td><td>浦东新区</td><td>50</td><td>6.8</td><td>7</td><td>6.9</td><td>31</td><td>121.9220313</td><td>30.89896156</td></tr><tr><td>11</td><td>西餐</td><td>浦东新区</td><td>1321</td><td>8.5</td><td>8.3</td><td>7.8</td><td>70</td><td>121.9218625</td><td>30.89883681</td></tr><tr><td>12</td><td>西餐</td><td>浦东新区</td><td>636</td><td>7.6</td><td>9.1</td><td>8</td><td>68</td><td>121.921295</td><td>30.89840868</td></tr><tr><td>13</td><td>西餐</td><td>浦东新区</td><td>4</td><td>7.1</td><td>7.1</td><td>7.1</td><td>0</td><td>121.921241</td><td>30.89865659</td></tr><tr><td>14</td><td>粤菜</td><td>浦东新区</td><td>1421</td><td>7.4</td><td>7.7</td><td>7.5</td><td>108</td><td>121.9211199</td><td>30.90117024</td></tr><tr><td>15</td><td>料理</td><td>浦东新区</td><td>251</td><td>7.7</td><td>7.4</td><td>7.8</td><td>83</td><td>121.9209531</td><td>30.90110145</td></tr><tr><td>16</td><td>海鲜</td><td>浦东新区</td><td>336</td><td>7.5</td><td>7.5</td><td>7.3</td><td>121</td><td>121.9207952</td><td>30.90122055</td></tr><tr><td>17</td><td>疆菜</td><td>浦东新区</td><td>1</td><td>6.9</td><td>6.9</td><td>6.9</td><td>0</td><td>121.9206714</td><td>30.90034319</td></tr><tr><td>18</td><td>北菜</td><td>浦东新区</td><td>0</td><td class="med-fill">7.3</td><td class="med-fill">7.2</td><td class="med-fill">7.3</td><td>0</td><td>121.9205592</td><td>30.90399516</td></tr><tr><td>19</td><td>浙菜</td><td>浦东新区</td><td>302</td><td>7.2</td><td>7</td><td>6.8</td><td>75</td><td>121.9204545</td><td>30.90105999</td></tr><tr><td>20</td><td>美食</td><td>浦东新区</td><td>1</td><td>7.2</td><td>6.8</td><td>6.8</td><td>0</td><td>121.9204545</td><td>30.90086311</td></tr><tr><td>21</td><td>快餐</td><td>浦东新区</td><td>10</td><td>7.5</td><td>7.5</td><td>7.6</td><td>0</td><td>121.9204375</td><td>30.90050434</td></tr><tr><td>22</td><td>浙菜</td><td>浦东新区</td><td>243</td><td>7.9</td><td>7.5</td><td>7.3</td><td>64</td><td>121.9203087</td><td>30.89958501</td></tr><tr><td>23</td><td>啡厅</td><td>浦东新区</td><td>121</td><td>6.6</td><td>6.9</td><td>6.6</td><td>55</td><td>121.9202718</td><td>30.89926423</td></tr><tr><td>24</td><td>快餐</td><td>浦东新区</td><td>41</td><td>6.5</td><td>6.5</td><td>6.5</td><td>28</td><td>121.9202159</td><td>30.89828986</td></tr><tr><td>25</td><td>料理</td><td>浦东新区</td><td>62</td><td>7.7</td><td>7.7</td><td>7.7</td><td>92</td><td>121.9202128</td><td>30.89952614</td></tr><tr><td>26</td><td>粤菜</td><td>浦东新区</td><td>115</td><td>6.2</td><td>6.3</td><td>6.4</td><td>77</td><td>121.9202088</td><td>30.89910439</td></tr><tr><td>27</td><td>火锅</td><td>浦东新区</td><td>259</td><td>6.8</td><td>6.9</td><td>6.8</td><td>92</td><td>121.9201878</td><td>30.89908143</td></tr><tr><td>28</td><td>湘菜</td><td>浦东新区</td><td>606</td><td>7.2</td><td>7.3</td><td>7.2</td><td>64</td><td>121.920108</td><td>30.89787322</td></tr><tr><td>29</td><td>浙菜</td><td>浦东新区</td><td>335</td><td>6.9</td><td>7.2</td><td>7.1</td><td>78</td><td>121.9197896</td><td>30.9052402</td></tr><tr><td>30</td><td>啡厅</td><td>浦东新区</td><td>13</td><td>7.5</td><td>7.5</td><td>7.5</td><td>0</td><td>121.9178506</td><td>30.88596736</td></tr><tr><td>31</td><td>本菜</td><td>浦东新区</td><td>0</td><td class="med-fill">7.3</td><td class="med-fill">7.2</td><td class="med-fill">7.3</td><td>0</td><td>121.9176016</td><td>30.88743572</td></tr><tr><td>32</td><td>美食</td><td>浦东新区</td><td>4</td><td>7.4</td><td>7.2</td><td>7.4</td><td>0</td><td>121.9170283</td><td>30.88354151</td></tr><tr><td>33</td><td>海鲜</td><td>浦东新区</td><td>43</td><td>7.3</td><td>7.3</td><td>7.4</td><td>95</td><td>121.9166172</td><td>30.88732165</td></tr><tr><td>34</td><td>粤菜</td><td>浦东新区</td><td>0</td><td class="med-fill">7.3</td><td class="med-fill">7.2</td><td class="med-fill">7.3</td><td>0</td><td>121.9166053</td><td>30.88634623</td></tr><tr><td>35</td><td>海鲜</td><td>浦东新区</td><td>9</td><td>7.4</td><td>7.6</td><td>7.6</td><td>0</td><td>121.9165933</td><td>30.88731568</td></tr><tr><td>36</td><td>快餐</td><td>浦东新区</td><td>6</td><td>7.7</td><td>7.4</td><td>7.7</td><td>0</td><td>121.9161286</td><td>30.88655751</td></tr><tr><td>37</td><td>疆菜</td><td>浦东新区</td><td>4</td><td>6</td><td>6</td><td>6</td><td>0</td><td>121.9161286</td><td>30.88655751</td></tr><tr><td>38</td><td>美食</td><td>浦东新区</td><td>19</td><td>7</td><td>6.9</td><td>7</td><td>52</td><td>121.9158999</td><td>30.88454487</td></tr><tr><td>39</td><td>川菜</td><td>浦东新区</td><td>8</td><td>7.2</td><td>7.2</td><td>7.3</td><td>0</td><td>121.9158867</td><td>30.88721432</td></tr><tr><td>40</td><td>火锅</td><td>浦东新区</td><td>483</td><td>8.4</td><td>8.3</td><td>8.4</td><td>94</td><td>121.9158867</td><td>30.88721432</td></tr><tr><td>41</td><td>助餐</td><td>浦东新区</td><td>60</td><td>7</td><td>7.7</td><td>7.6</td><td>282</td><td>121.9158867</td><td>30.88721432</td></tr><tr><td>42</td><td>烧烤</td><td>浦东新区</td><td>0</td><td class="med-fill">7.3</td><td class="med-fill">7.2</td><td class="med-fill">7.3</td><td>0</td><td>121.9158867</td><td>30.88721432</td></tr><tr><td>43</td><td>美食</td><td>浦东新区</td><td>13</td><td>7.5</td><td>7.5</td><td>7.5</td><td>0</td><td>121.9158867</td><td>30.88721432</td></tr><tr><td>44</td><td>啡厅</td><td>浦东新区</td><td>166</td><td>7</td><td>7.6</td><td>6.9</td><td>81</td><td>121.9158867</td><td>30.88721432</td></tr><tr><td>45</td><td>助餐</td><td>浦东新区</td><td>25</td><td>6.6</td><td>7.1</td><td>7.2</td><td>77</td><td>121.9157347</td><td>30.88749229</td></tr><tr><td>46</td><td>龙虾</td><td>浦东新区</td><td>0</td><td>7.3</td><td>7.2</td><td>7.3</td><td>0</td><td>121.9157347</td><td>30.88749229</td></tr><tr><td>47</td><td>北菜</td><td>浦东新区</td><td>3</td><td>7.2</td><td>7</td><td>7.2</td><td>0</td><td>121.9156478</td><td>30.88716355</td></tr><tr><td>48</td><td>料理</td><td>浦东新区</td><td>2</td><td>7</td><td>7</td><td>7</td><td>39</td><td>121.9156478</td><td>30.88716355</td></tr><tr><td>49</td><td>西餐</td><td>浦东新区</td><td>5</td><td>7.5</td><td>7.5</td><td>7.7</td><td>0</td><td>121.9156478</td><td>30.88716355</td></tr></tbody></table>
+</div>
+</div>
+
+<p><strong>对照两表可以直接看到的具体变化</strong>：</p>
+<ul>
+<li><strong>格式清洗（前导空格消失）</strong>：表 A 前 50 行<strong>全部 50 行</strong>的 <code>行政区</code> 都带有一个前导空格（如 <code>&quot; 浦东新区&quot;</code>），表 B 中已全部变为干净的 <code>&quot;浦东新区&quot;</code>；无用的 <code>城市</code> 列和两个全空列也已被移除。</li>
+<li><strong>两级去重（重复行不再出现）</strong>：表 A 中第 5&#x2F;6、12&#x2F;13、14&#x2F;15、21&#x2F;22 行是两两全字段完全相同的重复记录，清洗后各自只保留一条。此外，表 A 第 44、45 行同为浦东新区的火锅点位且经纬度完全相同（<code>121.8897581, 30.8797087</code> 坐标对应同店——以表中 Lng&#x2F;Lat 为准），但第 44 行点评数 483、人均 94，第 45 行点评数仅 9、人均 0；清洗时按完整度与原始顺序保留更可信的第 44 行。</li>
+<li><strong>伪缺失填充（0 分变为中位数）</strong>：表 A 第 21、22、35、38、47 行的口味、环境、服务全部为 <code>0</code>（其中第 22 行与第 21 行重复被去重删掉），表 B 中对应点位（按经纬度匹配，绿色高亮单元格）的三项 0 分已分别被替换为中位数 <strong>7.3、7.2、7.3</strong>。</li>
+</ul>
+
+                
+            </div>
+            <hr/>
+
+            
+
+    <div class="reprint" id="reprint-statement">
+        
+            <div class="reprint__author">
+                <span class="reprint-meta" style="font-weight: bold;">
+                    <i class="fas fa-user">
+                        文章作者:
+                    </i>
+                </span>
+                <span class="reprint-info">
+                    <a href="/about" rel="external nofollow noreferrer">符德勇</a>
+                </span>
+            </div>
+            <div class="reprint__type">
+                <span class="reprint-meta" style="font-weight: bold;">
+                    <i class="fas fa-link">
+                        文章链接:
+                    </i>
+                </span>
+                <span class="reprint-info">
+                    <a href="https://dzwxszwm.github.io/2026/12/24/python-data-cleaning-practice/">https://dzwxszwm.github.io/2026/12/24/python-data-cleaning-practice/</a>
+                </span>
+            </div>
+            <div class="reprint__notice">
+                <span class="reprint-meta" style="font-weight: bold;">
+                    <i class="fas fa-copyright">
+                        版权声明:
+                    </i>
+                </span>
+                <span class="reprint-info">
+                    本博客所有文章除特別声明外，均采用
+                    <a href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="external nofollow noreferrer" target="_blank">CC BY 4.0</a>
+                    许可协议。转载请注明来源
+                    <a href="/about" target="_blank">符德勇</a>
+                    !
+                </span>
+            </div>
+        
+    </div>
+
+    <script async defer>
+      document.addEventListener("copy", function (e) {
+        let toastHTML = '<span>复制成功，请遵循本文的转载规则</span><button class="btn-flat toast-action" onclick="navToReprintStatement()" style="font-size: smaller">查看</a>';
+        M.toast({html: toastHTML})
+      });
+
+      function navToReprintStatement() {
+        $("html, body").animate({scrollTop: $("#reprint-statement").offset().top - 80}, 800);
+      }
+    </script>
+
+
+
+            <div class="tag_share" style="display: block;">
+                <div class="post-meta__tag-list" style="display: inline-block;">
+                    
+                        <div class="article-tag">
+                            
+                                <a href="/tags/%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2/">
+                                    <span class="chip bg-color">劳动教育</span>
+                                </a>
+                            
+                                <a href="/tags/Python/">
+                                    <span class="chip bg-color">Python</span>
+                                </a>
+                            
+                                <a href="/tags/Pandas/">
+                                    <span class="chip bg-color">Pandas</span>
+                                </a>
+                            
+                                <a href="/tags/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97/">
+                                    <span class="chip bg-color">数据清洗</span>
+                                </a>
+                            
+                        </div>
+                    
+                </div>
+                <div class="post_share" style="zoom: 80%; width: fit-content; display: inline-block; float: right; margin: -0.15rem 0;">
+                    <link rel="stylesheet" type="text/css" href="/libs/share/css/share.min.css">
+<div id="article-share">
+
+    
+    <div class="social-share" data-sites="twitter,facebook,google,qq,qzone,wechat,weibo,douban,linkedin" data-wechat-qrcode-helper="<p>微信扫一扫即可分享！</p>"></div>
+    <script src="/libs/share/js/social-share.min.js"></script>
+    
+
+    
+
+</div>
+
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+<article id="prenext-posts" class="prev-next articles">
+    <div class="row article-row">
+        
+        <div class="article col s12 m6" data-aos="fade-up" data-aos="fade-up">
+            <div class="article-badge left-badge text-color">
+                <i class="far fa-dot-circle"></i>&nbsp;本篇
+            </div>
+            <div class="card">
+                <a href="/2026/12/24/python-data-cleaning-practice/">
+                    <div class="card-image">
+                        
+                        <img src="/medias/featureimages/6.jpg" class="responsive-img" alt="Python 数据清洗实践记录">
+                        
+                        <span class="card-title">Python 数据清洗实践记录</span>
+                    </div>
+                </a>
+                <div class="card-content article-content">
+                    <div class="summary block-with-text">
+                        
+                            本文记录用 Python（Pandas）清洗 96,398 行上海餐饮数据的六个步骤，对比手工、Excel 与程序自动化劳动并附个人思考，展示清洗前后各前 50 行数据样例。
+                        
+                    </div>
+                    <div class="publish-info">
+                            <span class="publish-date">
+                                <i class="far fa-clock fa-fw icon-date"></i>2026-12-24
+                            </span>
+                        <span class="publish-author">
+                            
+                            <i class="fas fa-bookmark fa-fw icon-category"></i>
+                            
+                            <a href="/categories/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5/" class="post-category">
+                                    数据清洗实践
+                                </a>
+                            
+                            
+                        </span>
+                    </div>
+                </div>
+
+                
+                <div class="card-action article-tags">
+                    
+                    <a href="/tags/%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2/">
+                        <span class="chip bg-color">劳动教育</span>
+                    </a>
+                    
+                    <a href="/tags/Python/">
+                        <span class="chip bg-color">Python</span>
+                    </a>
+                    
+                    <a href="/tags/Pandas/">
+                        <span class="chip bg-color">Pandas</span>
+                    </a>
+                    
+                    <a href="/tags/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97/">
+                        <span class="chip bg-color">数据清洗</span>
+                    </a>
+                    
+                </div>
+                
+            </div>
+        </div>
+        
+        
+        <div class="article col s12 m6" data-aos="fade-up">
+            <div class="article-badge right-badge text-color">
+                下一篇&nbsp;<i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="card">
+                <a href="/2026/12/24/leye-zhongguo-2-review/">
+                    <div class="card-image">
+                        
+                        <img src="/medias/featureimages/4.jpg" class="responsive-img" alt="《乐业中国·第二季》观影记录">
+                        
+                        <span class="card-title">《乐业中国·第二季》观影记录</span>
+                    </div>
+                </a>
+                <div class="card-content article-content">
+                    <div class="summary block-with-text">
+                        
+                            
+                        
+                    </div>
+                    <div class="publish-info">
+                            <span class="publish-date">
+                                <i class="far fa-clock fa-fw icon-date"></i>2026-12-24
+                            </span>
+                        <span class="publish-author">
+                            
+                            <i class="fas fa-bookmark fa-fw icon-category"></i>
+                            
+                            <a href="/categories/%E8%A7%82%E5%BD%B1%E8%AE%B0%E5%BD%95/" class="post-category">
+                                    观影记录
+                                </a>
+                            
+                            
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-action article-tags">
+                    
+                    <a href="/tags/%E4%B9%90%E4%B8%9A%E4%B8%AD%E5%9B%BD/">
+                        <span class="chip bg-color">乐业中国</span>
+                    </a>
+                    
+                    <a href="/tags/%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2/">
+                        <span class="chip bg-color">劳动教育</span>
+                    </a>
+                    
+                    <a href="/tags/%E8%81%8C%E4%B8%9A%E4%BB%B7%E5%80%BC/">
+                        <span class="chip bg-color">职业价值</span>
+                    </a>
+                    
+                </div>
+                
+            </div>
+        </div>
+        
+    </div>
+</article>
+
+</div>
+
+
+
+<!-- 代码块功能依赖 -->
+<script type="text/javascript" src="/libs/codeBlock/codeBlockFuction.js"></script>
+
+
+
+<!-- 代码语言 -->
+
+<script type="text/javascript" src="/libs/codeBlock/codeLang.js"></script>
+
+
+<!-- 代码块复制 -->
+
+<script type="text/javascript" src="/libs/codeBlock/codeCopy.js"></script>
+
+
+<!-- 代码块收缩 -->
+
+<script type="text/javascript" src="/libs/codeBlock/codeShrink.js"></script>
+
+
+
+    
+
+</main>
+
+
+
+
+    <footer class="page-footer bg-color">
+    
+
+    <div class="container row center-align"
+         style="margin-bottom: 0px !important;">
+        <div class="col s12 m8 l8 copy-right">
+            Copyright&nbsp;&copy;
+            
+                <span id="year">2019-2026</span>
+            
+            <a href="/about" target="_blank">符德勇</a>
+            |&nbsp;Powered by&nbsp;<a href="https://hexo.io/" target="_blank">Hexo</a>
+            |&nbsp;Theme&nbsp;<a href="https://github.com/blinkfox/hexo-theme-matery" target="_blank">Matery</a>
+            
+            <br>
+            
+            
+            
+            
+                <span id="busuanzi_container_site_pv">
+                &nbsp;|&nbsp;<i class="far fa-eye"></i>&nbsp;总访问量:&nbsp;
+                    <span id="busuanzi_value_site_pv" class="white-color"></span>
+            </span>
+            
+            
+                <span id="busuanzi_container_site_uv">
+                &nbsp;|&nbsp;<i class="fas fa-users"></i>&nbsp;总访问人数:&nbsp;
+                    <span id="busuanzi_value_site_uv" class="white-color"></span>
+            </span>
+            
+            <br>
+
+            <!-- 运行天数提醒. -->
+            
+            <br>
+            
+        </div>
+        <div class="col s12 m4 l4 social-link ">
+    <a href="https://github.com/dzwxszwm" class="tooltipped" target="_blank" data-tooltip="访问我的GitHub" data-position="top" data-delay="50">
+        <i class="fab fa-github"></i>
+    </a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <a href="/atom.xml" class="tooltipped" target="_blank" data-tooltip="RSS 订阅" data-position="top" data-delay="50">
+        <i class="fas fa-rss"></i>
+    </a>
+
+</div>
+    </div>
+</footer>
+
+<div class="progress-bar"></div>
+
+
+    <!-- 搜索遮罩框 -->
+<div id="searchModal" class="modal">
+    <div class="modal-content">
+        <div class="search-header">
+            <span class="title"><i class="fas fa-search"></i>&nbsp;&nbsp;搜索</span>
+            <input type="search" id="searchInput" name="s" placeholder="请输入搜索的关键字"
+                   class="search-input">
+        </div>
+        <div id="searchResult"></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var searchFunc = function (path, search_id, content_id) {
+        'use strict';
+        $.ajax({
+            url: path,
+            dataType: "xml",
+            success: function (xmlResponse) {
+                // get the contents from search data
+                var datas = $("entry", xmlResponse).map(function () {
+                    return {
+                        title: $("title", this).text(),
+                        content: $("content", this).text(),
+                        url: $("url", this).text()
+                    };
+                }).get();
+                var $input = document.getElementById(search_id);
+                var $resultContent = document.getElementById(content_id);
+                $input.addEventListener('input', function () {
+                    var str = '<ul class=\"search-result-list\">';
+                    var keywords = this.value.trim().toLowerCase().split(/[\s\-]+/);
+                    $resultContent.innerHTML = "";
+                    if (this.value.trim().length <= 0) {
+                        return;
+                    }
+                    // perform local searching
+                    datas.forEach(function (data) {
+                        var isMatch = true;
+                        var data_title = data.title.trim().toLowerCase();
+                        var data_content = data.content.trim().replace(/<[^>]+>/g, "").toLowerCase();
+                        var data_url = data.url;
+                        data_url = data_url.indexOf('/') === 0 ? data.url : '/' + data_url;
+                        var index_title = -1;
+                        var index_content = -1;
+                        var first_occur = -1;
+                        // only match artiles with not empty titles and contents
+                        if (data_title !== '' && data_content !== '') {
+                            keywords.forEach(function (keyword, i) {
+                                index_title = data_title.indexOf(keyword);
+                                index_content = data_content.indexOf(keyword);
+                                if (index_title < 0 && index_content < 0) {
+                                    isMatch = false;
+                                } else {
+                                    if (index_content < 0) {
+                                        index_content = 0;
+                                    }
+                                    if (i === 0) {
+                                        first_occur = index_content;
+                                    }
+                                }
+                            });
+                        }
+                        // show search results
+                        if (isMatch) {
+                            str += "<li><a href='" + data_url + "' class='search-result-title'>" + data_title + "</a>";
+                            var content = data.content.trim().replace(/<[^>]+>/g, "");
+                            if (first_occur >= 0) {
+                                // cut out 100 characters
+                                var start = first_occur - 20;
+                                var end = first_occur + 80;
+                                if (start < 0) {
+                                    start = 0;
+                                }
+                                if (start === 0) {
+                                    end = 100;
+                                }
+                                if (end > content.length) {
+                                    end = content.length;
+                                }
+                                var match_content = content.substr(start, end);
+                                // highlight all keywords
+                                keywords.forEach(function (keyword) {
+                                    var regS = new RegExp(keyword, "gi");
+                                    match_content = match_content.replace(regS, "<em class=\"search-keyword\">" + keyword + "</em>");
+                                });
+
+                                str += "<p class=\"search-result\">" + match_content + "...</p>"
+                            }
+                            str += "</li>";
+                        }
+                    });
+                    str += "</ul>";
+                    $resultContent.innerHTML = str;
+                });
+            }
+        });
+    };
+
+    searchFunc('/search.xml', 'searchInput', 'searchResult');
+});
+</script>
+
+    <!-- 白天和黑夜主题 -->
+<div class="stars-con">
+    <div id="stars"></div>
+    <div id="stars2"></div>
+    <div id="stars3"></div>  
+</div>
+
+<script>
+    function switchNightMode() {
+        $('<div class="Cuteen_DarkSky"><div class="Cuteen_DarkPlanet"></div></div>').appendTo($('body')),
+        setTimeout(function () {
+            $('body').hasClass('DarkMode') 
+            ? ($('body').removeClass('DarkMode'), localStorage.setItem('isDark', '0'), $('#sum-moon-icon').removeClass("fa-sun").addClass('fa-moon')) 
+            : ($('body').addClass('DarkMode'), localStorage.setItem('isDark', '1'), $('#sum-moon-icon').addClass("fa-sun").removeClass('fa-moon')),
+            
+            setTimeout(function () {
+            $('.Cuteen_DarkSky').fadeOut(1e3, function () {
+                $(this).remove()
+            })
+            }, 2e3)
+        })
+    }
+</script>
+
+    <!-- 回到顶部按钮 -->
+<div id="backTop" class="top-scroll">
+    <a class="btn-floating btn-large waves-effect waves-light" href="#!">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+</div>
+
+
+    <script src="/libs/materialize/materialize.min.js"></script>
+    <script src="/libs/masonry/masonry.pkgd.min.js"></script>
+    <script src="/libs/aos/aos.js"></script>
+    <script src="/libs/scrollprogress/scrollProgress.min.js"></script>
+    <script src="/libs/lightGallery/js/lightgallery-all.min.js"></script>
+    <script src="/js/matery.js"></script>
+
+    
+
+    
+    
+    
+
+    <!-- 雪花特效 -->
+    
+
+    <!-- 鼠标星星特效 -->
+    
+
+     
+        <script src="https://ssl.captcha.qq.com/TCaptcha.js"></script>
+        <script src="/libs/others/TencentCaptcha.js"></script>
+        <button id="TencentCaptcha" data-appid="xxxxxxxxxx" data-cbfn="callback" type="button" hidden></button>
+    
+
+    <!-- Baidu Analytics -->
+
+    <!-- Baidu Push -->
+
+<script>
+    (function () {
+        var bp = document.createElement('script');
+        var curProtocol = window.location.protocol.split(':')[0];
+        if (curProtocol === 'https') {
+            bp.src = 'https://zz.bdstatic.com/linksubmit/push.js';
+        } else {
+            bp.src = 'http://push.zhanzhang.baidu.com/push.js';
+        }
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(bp, s);
+    })();
+</script>
+
+    
+    <script src="/libs/others/clicklove.js" async="async"></script>
+    
+    
+
+    
+
+    
+
+    <!--腾讯兔小巢-->
+    
+    
+
+    
+
+    
+
+    
+    <script src="/libs/instantpage/instantpage.js" type="module"></script>
+    
+
+</body>
+
+</html>
